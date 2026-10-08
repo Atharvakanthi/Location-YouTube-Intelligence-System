@@ -1,0 +1,472 @@
+# Tracked locations for the social intelligence pipeline.
+# Add a new entry here to track a new market -- no code changes needed.
+#
+# Each location can have per-platform config under `platforms:`. If a
+# platform block is omitted, run_pipeline.py falls back to the
+# top-level discovery_queries/staleness_days (kept for backward
+# compatibility with single-platform locations).
+#
+# discovery_queries are only used the FIRST time a location/platform
+# pair is run (or after staleness_days elapses) -- see
+# <Collector>.should_discover(). Keep lists tight; every platform has
+# scarce/costly discovery (YouTube's ~100/day search bucket).
+
+locations:
+  - slug: sakleshpur
+    display_name: "Sakleshpur, Karnataka"
+
+    # Location-specific facts used by report narrative generation
+    # (social_intel/reports/*.py) -- district/region_description feed
+    # the Introduction paragraph, neighboring_terms drives the
+    # keyword-cooccurrence "regional corridor" narrative. Keep these
+    # here rather than hardcoded in the report modules so a new
+    # location needs zero code changes to get a correct report.
+    report_meta:
+      district: "Hassan district"
+      region_description: "a hill station in the Western Ghats region of Karnataka, India"
+      neighboring_terms:
+        - "coorg"
+        - "chikmagalur"
+
+    # Fallback used by any platform without its own block below.
+    discovery_queries:
+      - "Sakleshpur"
+    staleness_days: 30
+
+    # Controlled vocabulary for si_analysis.category (see categorize.py).
+    # off_topic is reserved -- the LLM assigns it when a video isn't
+    # actually about the location; kept in the list even though it's
+    # not a "real" content category.
+    categories:
+      - homestay_hospitality
+      - trekking_outdoor
+      - real_estate_land
+      - coffee_estate_agriculture
+      - festivals_culture
+      - nature_wildlife
+      - food_dining
+      - news_current_events
+      - general_travel_vlog
+      - off_topic
+
+    platforms:
+      youtube:
+        discovery_queries:
+          - "Sakleshpur"
+          - "Sakaleshpura"
+          - "Sakleshpur Karnataka"
+          - "Sakleshpur homestay"
+          - "Sakleshpur trekking"
+          - "Sakleshpur coffee estate"
+          - "Sakleshpur real estate"
+          - "Sakleshpur land"
+          - "Sakleshpur waterfalls"
+          - "Sakleshpur monsoon"
+          - "ಸಕಲೇಶಪುರ"
+          - "ಸಕಲೇಶಪುರ ಭೂಕುಸಿತ"
+        # Relevance-filter-ONLY vocabulary (PART A) -- checked against
+        # already-enumerated video title+description alongside
+        # discovery_queries, but NEVER used as a search.list query
+        # (see enumerate_node in graph.py). Landmarks recur across
+        # genuinely relevant content that doesn't mention "Sakleshpur"
+        # by name. Bisle Ghat / Charmadi Ghats are shared mountain
+        # passes that can also appear in neighboring-area content --
+        # see Task 2's sample-check step before trusting this broadly.
+        relevance_terms:
+          - "Manjarabad Fort"
+          - "Bisle Ghat"
+          - "Shiradi Ghat"
+          - "Kaginahare"
+          - "Bettada Byraveshwara Temple"
+          - "Charmadi Ghats"
+        staleness_days: 30
+  - slug: chikmagalur
+    display_name: "Chikmagalur"
+
+    # See sakleshpur's report_meta comment above -- same purpose.
+    report_meta:
+      district: "Chikkamagaluru district"
+      region_description: "a hill town and coffee-growing region in the Western Ghats of Karnataka, India"
+      neighboring_terms:
+        - "coorg"
+        - "sakleshpur"
+
+    # Fallback used by any platform without its own block below.
+    discovery_queries:
+      - "Chikmagalur"
+    staleness_days: 30
+
+    # Controlled vocabulary for si_analysis.category (see categorize.py).
+    # Reused as-is from Sakleshpur for the first pass -- Chikmagalur's
+    # content profile (coffee estates, hill trekking, homestays) is
+    # similar enough that the same categories should apply. Revisit
+    # after seeing real data from the validation run.
+    categories:
+      - homestay_hospitality
+      - trekking_outdoor
+      - real_estate_land
+      - coffee_estate_agriculture
+      - festivals_culture
+      - nature_wildlife
+      - food_dining
+      - news_current_events
+      - general_travel_vlog
+      - off_topic
+
+    platforms:
+      youtube:
+        discovery_queries:
+          - "Chikmagalur"
+          - "Chikkamagaluru"
+          - "Chikmagalur tourism"
+          - "Chikmagalur homestay"
+          - "Chikmagalur coffee estate"
+          - "Chikmagalur trekking"
+          - "Mullayanagiri"
+          - "Kudremukh"
+          - "Baba Budangiri"
+          - "ಚಿಕ್ಕಮಗಳೂರು"
+          - "ಮುಳ್ಳಯ್ಯನಗಿರಿ"
+          - "ಕುದುರೆಮುಖ"
+        # Relevance-filter-ONLY vocabulary (PART A) -- checked against
+        # already-enumerated video title+description alongside
+        # discovery_queries, but NEVER used as a search.list query
+        # (see enumerate_node in graph.py). Sringeri is geographically
+        # in Chikmagalur district despite being a distinct pilgrimage
+        # town in its own right -- see validation run's sample-check
+        # step before trusting this broadly.
+        relevance_terms:
+          - "Chikmagalur district"
+          - "Mullayanagiri"
+          - "Baba Budangiri"
+          - "Bababudangiri"
+          - "Kudremukh"
+          - "Kemmangundi"
+          - "Hebbe Falls"
+          - "Kalhatti Falls"
+          - "Bhadra Wildlife Sanctuary"
+          - "Horanadu"
+          - "Sringeri"
+          - "Mudigere"
+        staleness_days: 30
+  - slug: coorg
+    display_name: "Coorg (Kodagu), Karnataka"
+
+    # See sakleshpur's report_meta comment above -- same purpose.
+    # District/taluk facts confirmed via web search (Kodagu district,
+    # three taluks: Madikeri, Virajpet, Somwarpet -- kodagu.nic.in).
+    report_meta:
+      district: "Kodagu district"
+      region_description: "a hill region in the Western Ghats of Karnataka known for coffee plantations, spanning the Madikeri, Virajpet, and Somwarpet taluks"
+      neighboring_terms:
+        - "chikmagalur"
+        - "sakleshpur"
+
+    # Fallback used by any platform without its own block below.
+    discovery_queries:
+      - "Coorg"
+    staleness_days: 30
+
+    # Controlled vocabulary for si_analysis.category (see categorize.py).
+    # Reused as-is from Sakleshpur/Chikmagalur -- same precedent as
+    # Chikmagalur's own reuse: Coorg's content profile (coffee estates,
+    # hill trekking, homestays) is similar enough that the same
+    # categories should apply. Revisit after seeing real data.
+    categories:
+      - homestay_hospitality
+      - trekking_outdoor
+      - real_estate_land
+      - coffee_estate_agriculture
+      - festivals_culture
+      - nature_wildlife
+      - food_dining
+      - news_current_events
+      - general_travel_vlog
+      - off_topic
+
+    platforms:
+      youtube:
+        discovery_queries:
+          - "Coorg"
+          - "Kodagu"
+          - "Madikeri"
+          - "Coorg tourism"
+          - "Coorg homestay"
+          - "Coorg coffee estate"
+          - "Coorg trekking"
+          - "Virajpet"
+          - "Somwarpet"
+          - "ಕೊಡಗು"
+          - "ಮಡಿಕೇರಿ"
+        # Relevance-filter-ONLY vocabulary (PART A) -- checked against
+        # already-enumerated video title+description alongside
+        # discovery_queries, but NEVER used as a search.list query
+        # (see enumerate_node in graph.py). Landmarks confirmed via web
+        # search, not yet sample-checked against real enumerated data --
+        # same caveat as Sakleshpur's Bisle Ghat/Chikmagalur's Sringeri
+        # notes above. Namdroling Monastery/Bylakuppe in particular is a
+        # distinct Tibetan-Buddhist settlement near Kushalnagar that
+        # could pull in unrelated Tibetan-Buddhism content not really
+        # about Coorg as a destination -- verify with a sample check
+        # before trusting this broadly.
+        relevance_terms:
+          - "Abbey Falls"
+          - "Talacauvery"
+          - "Iruppu Falls"
+          - "Mallalli Falls"
+          - "Chelavara Falls"
+          - "Raja's Seat"
+          - "Mandalpatti"
+          - "Madikeri Fort"
+          - "Dubare Elephant Camp"
+          - "Pushpagiri Wildlife Sanctuary"
+          - "Nisargadhama"
+          - "Namdroling Monastery"
+          - "Bylakuppe"
+        staleness_days: 30
+  - slug: karjat
+    display_name: "Karjat, Maharashtra"
+
+    # See sakleshpur's report_meta comment above -- same purpose.
+    # District/facts confirmed via web search (Raigad district, Ulhas
+    # river valley, ~60km from Mumbai / ~100km from Pune).
+    # neighboring_terms is left empty -- it drives co-occurrence with
+    # OTHER TRACKED locations (see html_report.py), and Karjat is this
+    # project's only Maharashtra location so far; Sakleshpur/Chikmagalur/
+    # Coorg are all Karnataka and not a real geographic corridor with it.
+    report_meta:
+      district: "Raigad district"
+      region_description: "a hill town in the Sahyadri (Western Ghats) foothills of Raigad district, Maharashtra, in the Ulhas river valley, popular as a monsoon trekking and weekend-getaway destination roughly 60km from Mumbai and 100km from Pune"
+      neighboring_terms: []
+
+    # Fallback used by any platform without its own block below.
+    discovery_queries:
+      - "Karjat"
+    staleness_days: 30
+
+    # Controlled vocabulary for si_analysis.category (see categorize.py).
+    # Reused as-is from Sakleshpur/Chikmagalur/Coorg -- same precedent as
+    # those two locations' own reuse. NOTE this is a weaker fit than for
+    # the Karnataka locations: Karjat has no coffee estates, so
+    # coffee_estate_agriculture will likely sit near-empty here (its
+    # actual content skews river rafting/camping/adventure sports
+    # instead). Deliberately NOT replacing the category with a
+    # Karjat-specific one -- html_report.py/excel_report.py hardcode
+    # "coffee_estate_agriculture" directly in several fixed category
+    # sets/orderings (COMMERCIAL_CATEGORIES, SIX_TRACKED_CATEGORIES,
+    # chart column orders) that are NOT config-driven, unlike discovery;
+    # swapping it here would silently break those reports for this
+    # location. Revisit the whole taxonomy (config AND report code
+    # together) after seeing real data, rather than diverging configs.
+    categories:
+      - homestay_hospitality
+      - trekking_outdoor
+      - real_estate_land
+      - coffee_estate_agriculture
+      - festivals_culture
+      - nature_wildlife
+      - food_dining
+      - news_current_events
+      - general_travel_vlog
+      - off_topic
+
+    platforms:
+      youtube:
+        discovery_queries:
+          - "Karjat"
+          - "Karjat Maharashtra"
+          - "Karjat tourism"
+          - "Karjat trekking"
+          - "Karjat waterfall"
+          - "Karjat resort"
+          - "Karjat farmhouse"
+          - "Kondana Caves"
+          - "Kothaligad"
+          - "Rajmachi Fort"
+          - "कर्जत"
+        # Relevance-filter-ONLY vocabulary (PART A) -- checked against
+        # already-enumerated video title+description alongside
+        # discovery_queries, but NEVER used as a search.list query
+        # (see enumerate_node in graph.py). Landmarks confirmed via web
+        # search, not yet sample-checked against real enumerated data --
+        # same caveat as the other locations' landmark notes above.
+        # Rajmachi Fort/Kondana Caves in particular sit right on the
+        # Karjat/Lonavala (Pune district) boundary and could pull in
+        # Lonavala-side trekking content -- verify with a sample check
+        # before trusting this broadly.
+        relevance_terms:
+          - "Kothaligad"
+          - "Peth Fort"
+          - "Rajmachi Fort"
+          - "Kondana Caves"
+          - "Bhivpuri Waterfall"
+          - "Vagni Falls"
+          - "Palasdari Falls"
+          - "Ulhas river"
+          - "Kondeshwar Temple"
+          - "Sondai Fort"
+          - "Songiri Fort"
+        staleness_days: 30
+  # NOTE: spelling is "Auroville" (one l twice, no trailing "e" -- not
+  # "Aurovillie"/"Aurovile"). Slug and every query below use it.
+  - slug: auroville
+    display_name: "Auroville, Tamil Nadu"
+
+    # See sakleshpur's report_meta comment above -- same purpose.
+    # Facts confirmed via web search (Wikipedia/auroville.info): an
+    # experimental township mostly in Viluppuram district, Tamil Nadu,
+    # with small parts in the Union Territory of Puducherry, ~6km north
+    # of Pondicherry and ~160km south of Chennai, founded 1968.
+    # neighboring_terms is "pondicherry" -- the planned next tracked
+    # location -- so the keyword-cooccurrence narrative picks it up once
+    # that location exists.
+    report_meta:
+      district: "Viluppuram district"
+      region_description: "an experimental international township founded in 1968, mostly in Viluppuram district of Tamil Nadu with small parts in the Union Territory of Puducherry, on the Coromandel coast about 6km north of Pondicherry"
+      neighboring_terms:
+        - "pondicherry"
+
+    # Fallback used by any platform without its own block below.
+    discovery_queries:
+      - "Auroville"
+    staleness_days: 30
+
+    # Controlled vocabulary for si_analysis.category (see categorize.py).
+    # Reused as-is from the other locations -- same precedent. NOTE this
+    # is a weak fit: coffee_estate_agriculture will sit near-empty, and
+    # Auroville's real content profile (spirituality/meditation, eco-
+    # living, volunteering, sustainable building) has no dedicated
+    # category here. Deliberately NOT diverging the taxonomy now for the
+    # same reason as Karjat: html_report.py/excel_report.py hardcode
+    # category sets that are not config-driven. Revisit config AND
+    # report code together after seeing real data.
+    categories:
+      - homestay_hospitality
+      - trekking_outdoor
+      - real_estate_land
+      - coffee_estate_agriculture
+      - festivals_culture
+      - nature_wildlife
+      - food_dining
+      - news_current_events
+      - general_travel_vlog
+      - off_topic
+
+    platforms:
+      youtube:
+        discovery_queries:
+          - "Auroville"
+          - "Auroville Pondicherry"
+          - "Auroville tourism"
+          - "Auroville Matrimandir"
+          - "Matrimandir"
+          - "Auroville stay"
+          - "Auroville guesthouse"
+          - "Auroville volunteering"
+          - "Auroville beach"
+          - "Auroville food cafe"
+          - "Auroville land"
+          - "ஆரோவில்"
+        # Relevance-filter-ONLY vocabulary (PART A) -- checked against
+        # already-enumerated video title+description alongside
+        # discovery_queries, but NEVER used as a search.list query
+        # (see enumerate_node in graph.py). Matrimandir/Visitors Centre/
+        # the periphery villages are confirmed via web search; Serenity
+        # Beach, Bharat Nivas and Sadhana Forest are well-known but NOT
+        # confirmed by search and not yet sample-checked against real
+        # enumerated data -- verify before trusting broadly. Serenity
+        # Beach is just outside the township and heavily shared with
+        # Pondicherry content. Sri Aurobindo Ashram is deliberately
+        # excluded: it is in Pondicherry town, not Auroville, and would
+        # pull in Pondicherry-only videos.
+        relevance_terms:
+          - "Matrimandir"
+          - "Auroville Visitors Centre"
+          - "Auroville Beach"
+          - "Serenity Beach"
+          - "Bharat Nivas"
+          - "Sadhana Forest"
+          - "Kuilapalayam"
+          - "Edayanchavadi"
+          - "Irumbai"
+        staleness_days: 30
+  - slug: pondicherry
+    display_name: "Pondicherry (Puducherry)"
+
+    # See sakleshpur's report_meta comment above -- same purpose.
+    # Facts confirmed via web search (Wikipedia/Know India): Puducherry is
+    # a union territory of four unconnected regions (Puducherry, Karaikal,
+    # Mahe, Yanam); the capital/largest city Pondicherry is on the
+    # Coromandel coast ~162km south of Chennai, a former French colony
+    # (renamed Puducherry officially in 2006). This location targets the
+    # Pondicherry city/region, not Karaikal/Mahe/Yanam.
+    # neighboring_terms is "auroville" -- the already-tracked township
+    # ~6km north -- for the keyword-cooccurrence narrative.
+    report_meta:
+      district: "Puducherry district (Union Territory of Puducherry)"
+      region_description: "the capital of the Union Territory of Puducherry, a former French colony on the Coromandel coast about 160km south of Chennai, known for its French Quarter, beaches and spiritual centres"
+      neighboring_terms:
+        - "auroville"
+
+    # Fallback used by any platform without its own block below.
+    discovery_queries:
+      - "Pondicherry"
+    staleness_days: 30
+
+    # Controlled vocabulary for si_analysis.category (see categorize.py).
+    # Reused as-is -- same precedent and same caveat as Auroville/Karjat:
+    # coffee_estate_agriculture will sit near-empty, and Pondicherry's real
+    # content (beaches, French-colonial heritage, cafes, spirituality,
+    # nightlife) isn't well captured. Report code hardcodes category sets,
+    # so not diverging config alone. Revisit config AND report code together.
+    categories:
+      - homestay_hospitality
+      - trekking_outdoor
+      - real_estate_land
+      - coffee_estate_agriculture
+      - festivals_culture
+      - nature_wildlife
+      - food_dining
+      - news_current_events
+      - general_travel_vlog
+      - off_topic
+
+    platforms:
+      youtube:
+        discovery_queries:
+          - "Pondicherry"
+          - "Puducherry"
+          - "Pondicherry tourism"
+          - "Pondicherry travel vlog"
+          - "Pondicherry beach"
+          - "Pondicherry French Quarter"
+          - "Pondicherry hotel stay"
+          - "Pondicherry food cafe"
+          - "Pondicherry things to do"
+          - "Pondicherry land"
+          - "பாண்டிச்சேரி"
+          - "புதுச்சேரி"
+        # Relevance-filter-ONLY vocabulary (PART A) -- checked against
+        # already-enumerated video title+description alongside
+        # discovery_queries, but NEVER used as a search.list query (see
+        # enumerate_node in graph.py). Landmarks confirmed via web search,
+        # not yet sample-checked against real enumerated data. Auroville/
+        # Matrimandir are deliberately EXCLUDED so this location stays
+        # distinct from the auroville location; videos mentioning both
+        # simply get both tags. Serenity Beach is shared with Auroville
+        # and not listed. "Pondicherry"/"Puducherry" themselves match via
+        # discovery_queries, so only landmarks that appear WITHOUT the
+        # city name are listed here.
+        relevance_terms:
+          - "Promenade Beach"
+          - "Paradise Beach"
+          - "Chunnambar"
+          - "White Town"
+          - "Sri Aurobindo Ashram"
+          - "Basilica of the Sacred Heart"
+          - "Manakula Vinayagar"
+          - "Ousteri Lake"
+          - "Arikamedu"
+          - "Rock Beach"
+          - "Pondicherry Museum"
+        staleness_days: 30

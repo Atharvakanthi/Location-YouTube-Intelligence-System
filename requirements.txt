@@ -1,0 +1,38 @@
+# Core
+pydantic>=2.6
+PyYAML>=6.0
+requests>=2.31
+python-dotenv>=1.0
+tzdata>=2024.1
+
+# Storage is local SQLite (stdlib sqlite3, no extra package). pymongo is
+# only needed to run scripts/migrate_mongo_to_sqlite.py once during the
+# Mongo -> SQLite cutover -- install it manually if you ever need to rerun
+# that script.
+# pymongo>=4.6
+
+# YouTube collection
+google-api-python-client>=2.120
+
+# Pipeline orchestration (sync nodes only)
+langgraph>=0.2
+
+# LLM clients (free-tier / cheap)
+groq>=0.9
+google-genai>=1.0
+openai>=1.0  # used for NVIDIA NIM's OpenAI-compatible endpoint, not OpenAI itself
+
+# Local language detection (no API cost)
+py3langid>=0.3
+
+# Stage 2 (not yet used, listed for when the fine-tuned classifier
+# project is scoped -- see prior conversation on sentiment tiering):
+# transformers
+# torch
+# datasets
+
+# Report generation
+openpyxl>=3.1
+
+# Dev / testing
+pytest>=8.0
