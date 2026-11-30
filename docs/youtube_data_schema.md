@@ -142,7 +142,7 @@ name), `backfill_comments_recovered` (5,786), `backfill_categorize_recovered` (4
 
 Almost every video has exactly one snapshot (90 of 55,575 have two). **To get "current" stats, take the snapshot with
 the latest `scraped_at` per `platform_id`.** The reports do this. Snapshots are current totals, not a time series of
-growth: a 2019 video's `view_count` is its lifetime views at scrape time.
+growth: a 2019 video's `view_count` is its lifetime views at collection time.
 
 ### 4.4 `si_comments`
 
