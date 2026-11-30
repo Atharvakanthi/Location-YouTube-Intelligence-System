@@ -1,13 +1,17 @@
 # Location YouTube Intelligence System
 
-Long-term, quota-efficient YouTube intelligence collection for
-locations. Built for recurring, unattended runs against tracked
-micro-markets.
+**Question:** what does YouTube say about a place, who is saying it, and how do viewers respond, tracked over time for a set of micro-markets?
 
-This is not a one-off script. It is designed around the same
-principles: **false positive is worse
-than false negative**, **archive not delete**, and thin/uncertain data
-must visibly appear thin rather than being silently smoothed over.
+**Result:** run on Coorg, Chikmagalur and Sakleshpur, it produced 29,769 videos, about 1,700 channels and 202,794 scored comments. The aggregated findings are in the [live dashboard](https://atharvakanthi.github.io/dashboards/hill-markets.html).
+
+**Run it:**
+
+```bash
+pip install -r requirements.txt
+python run_pipeline.py --help       # see config/locations.yaml and the Setup section below
+```
+
+It is built for recurring, unattended runs and follows three rules: a false positive is worse than a false negative, archive rather than delete, and thin or uncertain data must look thin instead of being smoothed over.
 
 ## Architecture at a glance
 
